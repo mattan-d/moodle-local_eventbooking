@@ -117,17 +117,26 @@ if ($showform) {
         }
         $result = manager::register($id, (int) $data->sessionid, (array) $data);
         if ($result['ok']) {
-            $message = $result['updated']
-                ? get_string('registrationupdated', 'local_eventbooking')
-                : get_string('registrationsuccess', 'local_eventbooking');
-            redirect($url, $message);
+            if (!empty($result['updated'])) {
+                redirect($url, get_string('registrationupdated', 'local_eventbooking'));
+            }
+            $welcome = new moodle_url($url);
+            $welcome->param('welcome', 1);
+            redirect($welcome);
         }
         redirect($url, $result['message'], null, \core\output\notification::NOTIFY_ERROR);
     }
 }
 
+$welcome = !$preview && optional_param('welcome', 0, PARAM_BOOL) && $current
+    && (time() - (int) $current->timemodified) < 180;
+
 $renderer = $PAGE->get_renderer('local_eventbooking');
 echo $OUTPUT->header();
+
+if ($welcome) {
+    echo $renderer->celebrate();
+}
 
 if ($canmanage && !$preview) {
     echo html_writer::start_div('local-eventbooking-page local-eventbooking-chrome');

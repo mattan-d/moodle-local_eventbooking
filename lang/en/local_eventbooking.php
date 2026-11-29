@@ -98,6 +98,7 @@ $string['register'] = 'Register';
 $string['updateregistration'] = 'Update registration';
 $string['cancelregistration'] = 'Cancel registration';
 $string['registrationsuccess'] = 'You are registered. A confirmation email has been sent.';
+$string['placessaved'] = 'Your place is saved!';
 $string['registrationupdated'] = 'Your registration details were updated.';
 $string['registrationcancelled'] = 'Your registration was cancelled.';
 $string['cancelnotallowed'] = 'This registration cannot be cancelled.';

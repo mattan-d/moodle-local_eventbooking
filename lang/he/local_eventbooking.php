@@ -98,6 +98,7 @@ $string['register'] = 'הרשמה';
 $string['updateregistration'] = 'עדכון הרשמה';
 $string['cancelregistration'] = 'ביטול הרשמה';
 $string['registrationsuccess'] = 'ההרשמה נשמרה. נשלח אליך דוא"ל אישור.';
+$string['placessaved'] = 'שומרים לך מקום!';
 $string['registrationupdated'] = 'פרטי ההרשמה עודכנו.';
 $string['registrationcancelled'] = 'ההרשמה בוטלה.';
 $string['cancelnotallowed'] = 'לא ניתן לבטל הרשמה זו.';

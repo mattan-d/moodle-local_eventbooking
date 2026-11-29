@@ -138,6 +138,71 @@ class renderer extends \plugin_renderer_base {
     }
 
     /**
+     * Full-screen confirmation thrown over the page for a few seconds.
+     *
+     * @return string
+     */
+    public function celebrate(): string {
+        $this->queue_celebrate_script();
+        $colors = ['#2b358f', '#f2c14e', '#f28b82', '#7dcea0', '#ffffff', '#9aa6ee', '#f6d58a', '#e7eaf6'];
+        $pieces = '';
+        for ($i = 0; $i < 64; $i++) {
+            $shape = ($i % 4 === 0) ? '50%' : '2px';
+            $width = 7 + ($i % 4) * 2;
+            $height = ($i % 3 === 0) ? $width : 9 + ($i % 5) * 3;
+            $drift = (($i % 2) ? 1 : -1) * (24 + ($i % 7) * 16);
+            $pieces .= \html_writer::span('', 'local-eventbooking-confetti-piece', [
+                'style' => 'left:' . ($i * 37 % 100) . '%;'
+                    . 'animation-delay:' . (($i % 9) * 80) . 'ms;'
+                    . 'animation-duration:' . (2600 + ($i % 5) * 280) . 'ms;'
+                    . '--drift:' . $drift . 'px;'
+                    . '--spin:' . (240 + ($i % 8) * 80) . 'deg;'
+                    . 'width:' . $width . 'px;height:' . $height . 'px;'
+                    . 'border-radius:' . $shape . ';'
+                    . 'background:' . $colors[$i % count($colors)] . ';',
+            ]);
+        }
+        $confetti = \html_writer::div($pieces, 'local-eventbooking-confetti', ['aria-hidden' => 'true']);
+        $card = \html_writer::div(
+            \html_writer::tag('p', get_string('placessaved', 'local_eventbooking')),
+            'local-eventbooking-celebrate-card',
+            ['role' => 'status']
+        );
+        return \html_writer::div($confetti . $card, 'local-eventbooking-celebrate', [
+            'data-region' => 'local-eventbooking-celebrate',
+        ]);
+    }
+
+    /**
+     * Remove the celebration after it finishes and drop the one-time URL flag.
+     *
+     * @return void
+     */
+    protected function queue_celebrate_script(): void {
+        $this->page->requires->js_amd_inline(<<<'JS'
+require([], function() {
+    var layer = document.querySelector('[data-region="local-eventbooking-celebrate"]');
+    if (!layer) {
+        return;
+    }
+    try {
+        var url = new URL(window.location.href);
+        url.searchParams.delete('welcome');
+        window.history.replaceState(null, '', url.toString());
+    } catch (e) {}
+    window.setTimeout(function() {
+        layer.classList.add('is-done');
+    }, 3400);
+    window.setTimeout(function() {
+        if (layer.parentNode) {
+            layer.parentNode.removeChild(layer);
+        }
+    }, 4200);
+});
+JS);
+    }
+
+    /**
      * Load the copy button behaviour once per page.
      *
      * @return void
