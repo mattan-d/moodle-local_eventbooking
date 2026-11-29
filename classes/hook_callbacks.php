@@ -59,11 +59,7 @@ class hook_callbacks {
     protected static function add_primary_node(\navigation_node $primary): void {
         global $PAGE;
 
-        if (!isloggedin() || isguestuser() || !get_capability_info('local/eventbooking:view')) {
-            return;
-        }
-        $context = \context_system::instance();
-        if (!has_capability('local/eventbooking:view', $context)) {
+        if (!is_siteadmin()) {
             return;
         }
         if ($primary->find('local_eventbooking', \navigation_node::TYPE_CUSTOM)) {
