@@ -170,6 +170,11 @@ View the dates and register:
 
 {$a->sitename}';
 $string['confirmationsubject'] = 'Registration confirmed: {$a}';
+$string['emailgreeting'] = 'Hello {$a},';
+$string['emailregistered'] = 'You are registered for {$a}.';
+$string['emailsession'] = 'Date: {$a}';
+$string['emaillocation'] = 'Place: {$a}';
+$string['emaillinklabel'] = 'Event page';
 $string['confirmationbody'] = 'Hello {$a->fullname},
 
 You are registered for {$a->eventname}.

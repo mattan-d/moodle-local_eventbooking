@@ -35,6 +35,8 @@
  * @return bool
  */
 function local_eventbooking_pluginfile($course, $cm, $context, $filearea, $args, $forcedownload, array $options = []) {
+    global $DB;
+
     if ($context->contextlevel != CONTEXT_SYSTEM) {
         return false;
     }
@@ -42,10 +44,20 @@ function local_eventbooking_pluginfile($course, $cm, $context, $filearea, $args,
         return false;
     }
 
-    require_login(null, false);
-    if (!has_capability('local/eventbooking:view', $context) &&
-            !has_capability('local/eventbooking:manage', $context)) {
-        return false;
+    // Visible event banners are used in the confirmation email, which is opened
+    // without a Moodle session. Other files stay behind the normal login.
+    $itemid = (int) ($args[0] ?? 0);
+    $publicbanner = false;
+    if ($filearea === 'banner' && $itemid) {
+        $event = $DB->get_record('local_eventbooking', ['id' => $itemid], 'id, visible', IGNORE_MISSING);
+        $publicbanner = $event && (int) $event->visible === 1;
+    }
+    if (!$publicbanner) {
+        require_login(null, false);
+        if (!has_capability('local/eventbooking:view', $context) &&
+                !has_capability('local/eventbooking:manage', $context)) {
+            return false;
+        }
     }
 
     $itemid = (int) array_shift($args);

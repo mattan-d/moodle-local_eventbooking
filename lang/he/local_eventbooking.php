@@ -170,6 +170,11 @@ $string['emailbody'] = 'שלום {$a->fullname},
 
 {$a->sitename}';
 $string['confirmationsubject'] = 'אישור הרשמה: {$a}';
+$string['emailgreeting'] = 'שלום {$a},';
+$string['emailregistered'] = 'נרשמת לאירוע {$a}.';
+$string['emailsession'] = 'מועד: {$a}';
+$string['emaillocation'] = 'מיקום: {$a}';
+$string['emaillinklabel'] = 'לעמוד האירוע';
 $string['confirmationbody'] = 'שלום {$a->fullname},
 
 נרשמת לאירוע {$a->eventname}.

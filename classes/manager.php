@@ -834,6 +834,11 @@ class manager {
         if (!$recipient || empty($recipient->email)) {
             return;
         }
+        $lang = current_language();
+        if (!empty($recipient->lang) && get_string_manager()->translation_exists($recipient->lang)) {
+            $lang = $recipient->lang;
+        }
+        $previous = force_current_language($lang);
         $a = (object) [
             'fullname' => fullname($recipient),
             'eventname' => format_string($event->name),
@@ -845,7 +850,81 @@ class manager {
         $string = $updated ? 'updatesubject' : 'confirmationsubject';
         $subject = get_string($string, 'local_eventbooking', format_string($event->name));
         $text = get_string('confirmationbody', 'local_eventbooking', $a);
-        email_to_user($recipient, \core_user::get_support_user(), $subject, $text, text_to_html($text, false, false, true));
+        $html = self::confirmation_html($event, $session, $a, $updated);
+        force_current_language($previous);
+        email_to_user($recipient, \core_user::get_support_user(), $subject, $text, $html);
+    }
+
+    /**
+     * HTML confirmation laid out for the recipient's reading direction.
+     *
+     * @param \stdClass $event
+     * @param \stdClass $session
+     * @param \stdClass $a
+     * @param bool $updated
+     * @return string
+     */
+    public static function confirmation_html(\stdClass $event, \stdClass $session, \stdClass $a, bool $updated): string {
+        $rtl = right_to_left();
+        $dir = $rtl ? 'rtl' : 'ltr';
+        $align = $rtl ? 'right' : 'left';
+        $heading = get_string($updated ? 'registrationupdated' : 'placessaved', 'local_eventbooking');
+        $font = "font-family:Arial,Helvetica,sans-serif;";
+        $cell = 'direction:' . $dir . ';text-align:' . $align . ';' . $font . 'color:#243044;';
+
+        $banner = '';
+        $images = self::banner_files((int) $event->id);
+        if ($images) {
+            $cover = $images[0];
+            $src = s($cover['url']);
+            $alt = s($a->eventname);
+            if (!empty($cover['logo'])) {
+                $banner = '<tr><td align="center" bgcolor="#2b358f" style="padding:28px 24px;background:#2b358f;">'
+                    . '<img src="' . $src . '" alt="' . $alt . '" style="display:block;margin:0 auto;max-width:220px;height:auto;border:0;">'
+                    . '</td></tr>';
+            } else {
+                $banner = '<tr><td style="padding:0;line-height:0;font-size:0;">'
+                    . '<img src="' . $src . '" alt="' . $alt . '" width="560" style="display:block;width:100%;max-width:560px;height:auto;border:0;">'
+                    . '</td></tr>';
+            }
+        }
+
+        $paragraphs = [
+            get_string('emailgreeting', 'local_eventbooking', $a->fullname),
+            get_string('emailregistered', 'local_eventbooking', $a->eventname),
+            get_string('emailsession', 'local_eventbooking', $a->session),
+        ];
+        $location = trim($session->location ?? '');
+        if ($location !== '') {
+            $paragraphs[] = get_string('emaillocation', 'local_eventbooking', $location);
+        }
+        if ($a->confirmation !== '') {
+            $paragraphs[] = $a->confirmation;
+        }
+        $body = '';
+        foreach ($paragraphs as $paragraph) {
+            $body .= '<p style="margin:0 0 14px;font-size:16px;line-height:1.65;' . $cell . '">'
+                . nl2br(s($paragraph)) . '</p>';
+        }
+
+        $link = '<table role="presentation" cellpadding="0" cellspacing="0" border="0" align="' . $align . '" dir="' . $dir . '">'
+            . '<tr><td bgcolor="#2b358f" style="border-radius:999px;background:#2b358f;">'
+            . '<a href="' . s($a->link) . '" style="display:inline-block;padding:12px 22px;color:#ffffff;'
+            . 'text-decoration:none;font-weight:700;font-size:15px;' . $font . '">'
+            . s(get_string('emaillinklabel', 'local_eventbooking')) . '</a></td></tr></table>';
+
+        return '<div dir="' . $dir . '" style="direction:' . $dir . ';text-align:' . $align . ';background:#e7eaf6;padding:24px 12px;' . $font . '">'
+            . '<table role="presentation" dir="' . $dir . '" align="center" width="560" cellpadding="0" cellspacing="0" border="0" '
+            . 'style="direction:' . $dir . ';text-align:' . $align . ';width:100%;max-width:560px;background:#ffffff;border-radius:18px;overflow:hidden;">'
+            . $banner
+            . '<tr><td style="padding:28px 28px 8px;' . $cell . '">'
+            . '<p style="margin:0 0 8px;font-size:13px;font-weight:700;letter-spacing:0.04em;color:#2b358f;' . $cell . '">'
+            . s(get_string('confirmationsubject', 'local_eventbooking', $a->eventname)) . '</p>'
+            . '<h1 style="margin:0 0 18px;font-size:28px;line-height:1.35;color:#17206c;' . $cell . '">' . s($heading) . '</h1>'
+            . $body
+            . $link
+            . '<p style="margin:22px 0 8px;font-size:13px;color:#5c6b7a;' . $cell . '">' . s($a->sitename) . '</p>'
+            . '</td></tr></table></div>';
     }
 
     /**
