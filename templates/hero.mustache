@@ -15,11 +15,10 @@
         <h1 class="local-eventbooking-invite-title">{{name}}</h1>
         <span class="local-eventbooking-invite-rule" aria-hidden="true"></span>
         {{#when}}
-        <div class="local-eventbooking-invite-when">
-            <span class="local-eventbooking-invite-day">{{day}}</span>
-            <span class="local-eventbooking-invite-month">{{month}}</span>
+        <div class="local-eventbooking-invite-when{{#rtl}} is-rtl{{/rtl}}">
+            <span class="local-eventbooking-invite-day{{^month}} is-span{{/month}}">{{day}}</span>
+            {{#month}}<span class="local-eventbooking-invite-month">{{month}}</span>{{/month}}
             {{#time}}<span class="local-eventbooking-invite-time" dir="ltr">{{time}}</span>{{/time}}
-            {{#until}}<span class="local-eventbooking-invite-until">{{until}}</span>{{/until}}
         </div>
         {{/when}}
         {{#haslocations}}

@@ -1059,9 +1059,22 @@ class manager {
         $last = max($starts);
         $sameday = userdate($first, '%Y%m%d') === userdate($last, '%Y%m%d');
         $samemonth = userdate($first, '%Y%m') === userdate($last, '%Y%m');
-        $day = userdate($first, '%d');
+        $sameyear = userdate($first, '%Y') === userdate($last, '%Y');
+        $day = self::isolate_ltr(self::day_number($first));
+        $month = self::month_name($first);
         if (!$sameday && $samemonth) {
-            $day .= '–' . userdate($last, '%d');
+            $day = self::isolate_ltr(self::day_number($first) . '-' . self::day_number($last));
+        }
+        if (!$sameday && !$samemonth) {
+            $day .= ' ' . $month;
+            if (!$sameyear) {
+                $day .= ' ' . userdate($first, '%Y');
+            }
+            $day .= self::isolate_ltr(' - ') . self::isolate_ltr(self::day_number($last)) . ' ' . self::month_name($last);
+            if (!$sameyear) {
+                $day .= ' ' . userdate($last, '%Y');
+            }
+            $month = '';
         }
         $time = '';
         if ($sameday) {
@@ -1076,20 +1089,42 @@ class manager {
                 $time .= '–' . userdate($end, get_string('strftimetime', 'langconfig'));
             }
         }
-        $until = '';
-        if (!$sameday && !$samemonth) {
-            $until = get_string(
-                'dateuntil',
-                'local_eventbooking',
-                userdate($last, '%d') . ' ' . userdate($last, '%b')
-            );
-        }
         return [
             'day' => $day,
-            'month' => userdate($first, '%b'),
+            'month' => $month,
             'time' => $time,
-            'until' => $until,
+            'rtl' => right_to_left(),
         ];
+    }
+
+    /**
+     * Day of the month without a leading zero.
+     *
+     * @param int $timestamp
+     * @return string
+     */
+    protected static function day_number(int $timestamp): string {
+        return (string) (int) userdate($timestamp, '%d');
+    }
+
+    /**
+     * Keep a number range in 8-22 order inside right-to-left text.
+     *
+     * @param string $value
+     * @return string
+     */
+    protected static function isolate_ltr(string $value): string {
+        return "\u{2066}{$value}\u{2069}";
+    }
+
+    /**
+     * Full month name in the current language.
+     *
+     * @param int $timestamp
+     * @return string
+     */
+    protected static function month_name(int $timestamp): string {
+        return userdate($timestamp, '%B');
     }
 
     /**

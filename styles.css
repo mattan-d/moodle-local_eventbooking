@@ -150,10 +150,19 @@
     gap: 0.4rem 0.7rem;
 }
 
+.local-eventbooking-invite-when.is-rtl {
+    direction: rtl;
+}
+
 .local-eventbooking-invite-day {
     font-size: clamp(2.3rem, 6vw, 3.5rem);
     font-weight: 800;
     line-height: 0.95;
+}
+
+.local-eventbooking-invite-day.is-span {
+    font-size: clamp(1.35rem, 3vw, 2rem);
+    line-height: 1.2;
 }
 
 .local-eventbooking-invite-month,
