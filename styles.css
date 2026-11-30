@@ -150,9 +150,11 @@
     gap: 0.4rem 0.7rem;
 }
 
+/*rtl:begin:ignore*/
 .local-eventbooking-invite-when.is-rtl {
     direction: rtl;
 }
+/*rtl:end:ignore*/
 
 .local-eventbooking-invite-day {
     font-size: clamp(2.3rem, 6vw, 3.5rem);
