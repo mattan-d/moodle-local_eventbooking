@@ -162,6 +162,16 @@ class manager {
             $event->sessiondelete[$index] = 0;
             $index++;
         }
+        if (!$sessions) {
+            $tomorrow = strtotime('tomorrow 09:00');
+            $event->sessionid = [0];
+            $event->sessionname = [''];
+            $event->timestart = [$tomorrow];
+            $event->timeend = [$tomorrow + 3 * \HOURSECS];
+            $event->sessioncapacity = [0];
+            $event->location = [''];
+            $event->sessiondelete = [0];
+        }
         return $event;
     }
 

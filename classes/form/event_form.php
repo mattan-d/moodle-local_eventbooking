@@ -88,31 +88,33 @@ class event_form extends \moodleform {
         );
         $repeat[] = $mform->createElement('hidden', 'sessionid', 0);
         $repeat[] = $mform->createElement('text', 'sessionname', get_string('sessionname', 'local_eventbooking'), ['size' => 48]);
-        $repeat[] = $mform->createElement('date_time_selector', 'timestart', get_string('timestart', 'local_eventbooking'));
+        $tomorrow = strtotime('tomorrow 09:00');
+        $repeat[] = $mform->createElement(
+            'date_time_selector',
+            'timestart',
+            get_string('timestart', 'local_eventbooking'),
+            ['defaulttime' => $tomorrow]
+        );
         $repeat[] = $mform->createElement(
             'date_time_selector',
             'timeend',
             get_string('timeend', 'local_eventbooking'),
-            ['optional' => true]
+            ['optional' => true, 'defaulttime' => $tomorrow + 3 * \HOURSECS]
         );
         $repeat[] = $mform->createElement('text', 'sessioncapacity', get_string('sessioncapacity', 'local_eventbooking'), ['size' => 6]);
         $repeat[] = $mform->createElement('text', 'location', get_string('location', 'local_eventbooking'), ['size' => 48]);
         $repeat[] = $mform->createElement('advcheckbox', 'sessiondelete', get_string('deletesession', 'local_eventbooking'));
 
-        $tomorrow = strtotime('tomorrow 09:00');
         $repeatopts = [
             'sessionheader' => ['expanded' => true],
-            'sessionid' => ['type' => \PARAM_INT, 'default' => 0],
+            'sessionid' => ['type' => \PARAM_INT],
             'sessionname' => ['type' => \PARAM_TEXT],
-            'timestart' => ['default' => $tomorrow],
-            'timeend' => ['default' => $tomorrow + 3 * \HOURSECS],
             'sessioncapacity' => [
                 'type' => \PARAM_INT,
-                'default' => 0,
                 'helpbutton' => ['sessioncapacity', 'local_eventbooking'],
             ],
             'location' => ['type' => \PARAM_TEXT],
-            'sessiondelete' => ['type' => \PARAM_BOOL, 'default' => 0],
+            'sessiondelete' => ['type' => \PARAM_BOOL],
         ];
 
         $this->repeat_elements(
@@ -178,10 +180,18 @@ class event_form extends \moodleform {
             if (in_array((int) $session->id, $keep, true)) {
                 continue;
             }
-            if ($eventid && manager::count_active($eventid, (int) $session->id) > 0) {
-                $errors['sessionadd'] = get_string('cannotdeletesession', 'local_eventbooking', $session->name);
-                break;
+            if (!$eventid || manager::count_active($eventid, (int) $session->id) < 1) {
+                continue;
             }
+            $target = 'sessionadd';
+            for ($i = 0; $i < $count; $i++) {
+                if ((int) ($data['sessionid'][$i] ?? 0) === (int) $session->id) {
+                    $target = 'sessiondelete[' . $i . ']';
+                    break;
+                }
+            }
+            $errors[$target] = get_string('cannotdeletesession', 'local_eventbooking', $session->name);
+            break;
         }
         return $errors;
     }
