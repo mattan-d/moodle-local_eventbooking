@@ -100,5 +100,8 @@ function xmldb_local_eventbooking_upgrade($oldversion) {
     if ($oldversion < 2026113001) {
         upgrade_plugin_savepoint(true, 2026113001, 'local', 'eventbooking');
     }
+    if ($oldversion < 2026120200) {
+        upgrade_plugin_savepoint(true, 2026120200, 'local', 'eventbooking');
+    }
     return true;
 }

@@ -709,7 +709,36 @@ body.centricapp-darkmode.local-eventbooking-view {
 }
 
 .local-eventbooking-back {
-    margin-top: 0.75rem;
+    margin-top: 1.35rem;
+    text-align: center;
+}
+
+.local-eventbooking-home {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 12rem;
+    min-height: 2.85rem;
+    padding: 0.45rem 1.4rem;
+    border: 1px solid #2b358f;
+    border-radius: 0.85rem;
+    background: #fff;
+    color: #2b358f;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.local-eventbooking-home:hover,
+.local-eventbooking-home:focus {
+    background: #2b358f;
+    color: #fff;
+    text-decoration: none;
+}
+
+@media (max-width: 640px) {
+    .local-eventbooking-home {
+        width: 100%;
+    }
 }
 
 html.centricapp-darkmode .local-eventbooking-page #fgroup_id_sessiongroup label.form-check-label,

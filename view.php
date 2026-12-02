@@ -228,9 +228,9 @@ if ($current && (int) $event->allowcancel) {
 
 echo html_writer::div(
     html_writer::link(
-        new moodle_url('/local/eventbooking/index.php'),
-        get_string('backtoevents', 'local_eventbooking'),
-        ['class' => 'btn btn-link px-0']
+        new moodle_url('/'),
+        get_string('backtohome', 'local_eventbooking'),
+        ['class' => 'local-eventbooking-home']
     ),
     'local-eventbooking-back'
 );
